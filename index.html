@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pharm D Clinical Case Challenge</title>
+  <!-- Load Tailwind CSS for clean, modern, responsive styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f7f9;
+      color: #0b2545;
+    }
+    /* Custom color utilities replacing inline tailwind.config to avoid load-order errors */
+    .bg-surface { background-color: #f4f7f9; }
+    .text-navyDark { color: #0b2545; }
+    .bg-tealDeep { background-color: #0f4c5c; }
+    .text-tealDeep { color: #0f4c5c; }
+    .hover\:bg-tealMid:hover { background-color: #157a8c; }
+    .bg-tealMid { background-color: #157a8c; }
+    .border-tealMid { border-color: #157a8c; }
+    .bg-tealLight { background-color: #e6f4f7; }
+    .hover\:bg-tealLight\/40:hover { background-color: rgba(230, 244, 247, 0.4); }
+    .from-navyDark { --tw-gradient-from: #0b2545 var(--tw-gradient-from-position); --tw-gradient-to: rgb(11 37 69 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+    .to-tealDeep { --tw-gradient-to: #0f4c5c var(--tw-gradient-to-position); }
+    .focus\:ring-tealMid:focus { --tw-ring-color: #157a8c; }
+    .focus\:border-tealMid:focus { border-color: #157a8c; }
+    .group:hover .group-hover\:bg-tealMid { background-color: #157a8c; }
+    .fade-in {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-surface text-navyDark">
+
+  <!-- Main Container -->
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-3xl">
+
+      <!-- ========================================================= -->
+      <!-- 1. ACTIVE GAME SCREEN                                     -->
+      <!-- ========================================================= -->
+      <section id="game-screen" class="space-y-4 fade-in">
+        <!-- Top Status Bar -->
+        <header class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span id="level-badge" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide bg-emerald-100 text-emerald-800">
+              Level 1: Easy
+            </span>
+            <span id="progress-text" class="text-sm font-semibold text-slate-600">
+              Case 1 of 6
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 bg-tealLight px-4 py-1.5 rounded-xl border border-teal-200">
+            <span class="text-xs font-semibold text-tealDeep uppercase tracking-wider">Score:</span>
+            <span id="score-display" class="text-lg font-extrabold text-navyDark">0</span>
+            <span class="text-xs text-tealDeep font-medium">pts</span>
+          </div>
+        </header>
+
+        <!-- Case Progress Bar -->
+        <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+          <div id="progress-bar" class="bg-tealMid h-2 rounded-full transition-all duration-300" style="width: 16.6%;"></div>
+        </div>
+
+        <!-- Question Card -->
+        <article class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+          <div class="bg-gradient-to-r from-navyDark to-tealDeep px-6 py-4 flex items-center justify-between text-white">
+            <span id="case-category" class="text-xs font-semibold uppercase tracking-widest text-teal-200">
+              Cardiorenal Pharmacotherapy
+            </span>
+            <span id="case-points-badge" class="text-xs font-bold bg-white/15 px-2.5 py-1 rounded-full">
+              +10 pts
+            </span>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-6">
+            <!-- Clinical Vignette -->
+            <div class="bg-slate-50 border-l-4 border-tealMid rounded-r-xl p-4 sm:p-5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-tealDeep mb-1.5">Clinical Vignette</h3>
+              <p id="case-vignette" class="text-slate-700 leading-relaxed text-sm sm:text-base"></p>
+            </div>
+
+            <!-- Question Prompt -->
+            <h2 id="case-question" class="text-lg sm:text-xl font-bold text-navyDark leading-snug"></h2>
+
+            <!-- Multiple-Choice Options -->
+            <div id="options-container" class="space-y-3"></div>
+
+            <!-- Feedback / Clinical Pearl Box (Hidden until answered) -->
+            <div id="feedback-box" class="hidden rounded-xl p-5 border fade-in">
+              <div class="flex items-start gap-3">
+                <div id="feedback-icon" class="mt-0.5 flex-shrink-0"></div>
+                <div class="space-y-1.5">
+                  <h4 id="feedback-title" class="font-bold text-base"></h4>
+                  <p id="feedback-pearl" class="text-sm leading-relaxed text-slate-700"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Next Case Action -->
+            <div class="flex justify-end pt-2">
+              <button
+                id="next-btn"
+                onclick="nextCase()"
+                class="hidden px-6 py-3 rounded-xl bg-tealDeep hover:bg-tealMid text-white font-semibold shadow-md transition duration-150 inline-flex items-center gap-2"
+              >
+                <span id="next-btn-text">Next Case</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 2. FINAL RESULTS SCREEN                                   -->
+      <!-- ========================================================= -->
+      <section id="results-screen" class="hidden bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden fade-in">
+        <div class="bg-gradient-to-r from-navyDark to-tealDeep p-8 text-white text-center">
+          <p class="text-xs font-bold uppercase tracking-widest text-teal-200 mb-2">Challenge Complete</p>
+          <h2 class="text-3xl font-extrabold">Your Clinical Evaluation</h2>
+          <div class="mt-6 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/15 border border-white/20 backdrop-blur-sm">
+            <span class="text-sm font-medium text-teal-100">Rank Awarded:</span>
+            <span id="rank-badge" class="text-base font-extrabold text-amber-300">Lead Clinical Pharmacist</span>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-10 space-y-8">
+          <!-- Stats Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+            <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Score</p>
+              <p id="final-score" class="text-3xl font-extrabold text-navyDark mt-1">0</p>
+              <p id="max-score" class="text-xs text-slate-400 mt-0.5">out of 130 pts</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Accuracy</p>
+              <p id="final-accuracy" class="text-3xl font-extrabold text-tealDeep mt-1">0%</p>
+              <p id="final-correct-count" class="text-xs text-slate-400 mt-0.5">0 of 6 correct</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Mastery Level</p>
+              <p id="final-tier" class="text-xl font-extrabold text-emerald-700 mt-2">Excellent</p>
+              <p class="text-xs text-slate-400 mt-1">Clinical reasoning</p>
+            </div>
+          </div>
+
+          <p id="rank-summary" class="text-center text-slate-600 text-sm sm:text-base max-w-xl mx-auto leading-relaxed"></p>
+
+          <div class="flex flex-col sm:flex-row justify-center gap-3">
+            <button
+              onclick="restartGame()"
+              class="px-8 py-3 rounded-xl bg-tealDeep hover:bg-tealMid text-white font-semibold shadow-md transition duration-150"
+            >
+              Play Again
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="text-center py-4 text-xs text-slate-400">
+    Pharm D Clinical Case Challenge &bull; Educational Simulation Only &bull;
+    <!-- Replace YOUR-USERNAME and YOUR-REPO with your actual GitHub link -->
+    <a href="https://github.com/YOUR-USERNAME/YOUR-REPO" target="_blank" rel="noopener noreferrer" class="text-tealDeep hover:underline font-medium">
+      View on GitHub
+    </a>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION SCRIPT & CASE DATA                            -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * =========================================================================
+     * CLINICAL CASE BANK: ADD OR EDIT QUESTIONS HERE
+     * =========================================================================
+     * Each object in this array represents one case question:
+     * - level: 1 (Easy), 2 (Moderate), or 3 (Hard)
+     * - levelLabel: Badge text displayed at the top
+     * - points: Score awarded when answered correctly
+     * - category: Short clinical domain label
+     * - vignette: Patient case description
+     * - question: The question being asked
+     * - options: Array of 4 answer strings
+     * - correctIndex: 0 for A, 1 for B, 2 for C, 3 for D
+     * - explanation: Detailed Clinical Pearl shown after selection
+     */
+    const CLINICAL_CASES = [
+      {
+        level: 1,
+        levelLabel: "Level 1: Easy",
+        points: 10,
+        category: "Hypertension & Diabetes",
+        vignette: "A 52-year-old male presents for routine follow-up. He has essential hypertension (diagnosed 3 years ago) and Type 2 diabetes mellitus (diagnosed 5 years ago). His BP is 148/92 mmHg, eGFR is 68 mL/min/1.73m², and urine albumin-to-creatinine ratio shows moderate albuminuria. He has no history of hyperkalemia or angioedema.",
+        question: "Which first-line antihypertensive drug class is especially appropriate here given both his hypertension and diabetic albuminuria?",
+        options: [
+          "ACE inhibitor (e.g., lisinopril) or ARB (e.g., losartan)",
+          "Loop diuretic (e.g., furosemide)",
+          "Short-acting beta-blocker (e.g., propranolol)",
+          "Alpha-1 blocker (e.g., prazosin)"
+        ],
+        correctIndex: 0,
+        explanation: "ACE inhibitors and ARBs are first-line choices for patients with hypertension, diabetes, and albuminuria. They dilate the efferent glomerular arteriole, reducing intraglomerular pressure, decreasing proteinuria, and slowing chronic kidney disease progression."
+      },
+      {
+        level: 1,
+        levelLabel: "Level 1: Easy",
+        points: 10,
+        category: "Safe Prescribing & Monitoring",
+        vignette: "You initiate lisinopril 10 mg daily for a patient with newly diagnosed hypertension and Stage 2 CKD. His baseline blood pressure is 146/90 mmHg and he has no acute illness.",
+        question: "Which two key baseline/follow-up laboratory parameters should you check within 2–4 weeks after starting an ACE inhibitor?",
+        options: [
+          "Fasting blood glucose and HbA1c",
+          "Serum creatinine (eGFR) and serum potassium",
+          "Liver transaminases (AST/ALT) and bilirubin",
+          "INR and activated partial thromboplastin time (aPTT)"
+        ],
+        correctIndex: 1,
+        explanation: "ACE inhibitors reduce angiotensin II and aldosterone, which can transiently lower GFR (raising serum creatinine) and impair renal potassium excretion (causing hyperkalemia). A modest serum creatinine rise (<30%) is expected and generally acceptable, whereas larger rises or significant hyperkalemia require reassessment."
+      },
+      {
+        level: 2,
+        levelLabel: "Level 2: Moderate",
+        points: 20,
+        category: "Hemodynamics & Shock",
+        vignette: "A 61-year-old patient with a history of chronic hypertension and abdominal fluid accumulation (ascites) presents to the emergency department with dizziness, cool extremities, BP 78/46 mmHg, and HR 118 bpm. Clinical evaluation indicates hypovolemic shock.",
+        question: "What is the immediate priority in the pharmacologic management of this patient?",
+        options: [
+          "Administer IV furosemide immediately to clear the abdominal ascites",
+          "Continue chronic oral antihypertensives to prevent rebound hypertension",
+          "Hold antihypertensives/diuretics and initiate IV fluid resuscitation to restore perfusion",
+          "Start a high-dose oral beta-blocker to slow the heart rate"
+        ],
+        correctIndex: 2,
+        explanation: "Acute hypotension and hypovolemic shock always take priority over a chronic history of hypertension or fluid overload in the third space (ascites). Antihypertensives and diuretics must be held immediately because they worsen intravascular depletion and precipitate acute kidney injury. Timely IV fluid resuscitation restores perfusion first."
+      },
+      {
+        level: 2,
+        levelLabel: "Level 2: Moderate",
+        points: 20,
+        category: "Adverse Drug Reactions",
+        vignette: "Six weeks after starting lisinopril 20 mg daily for hypertension and diabetic nephropathy, a 55-year-old woman complains of a persistent, dry, hacking cough that disturbs her sleep. She has no fever, shortness of breath, or wheezing.",
+        question: "What is the best next step in managing this adverse drug effect?",
+        options: [
+          "Add an over-the-counter antitussive and continue lisinopril indefinitely",
+          "Discontinue lisinopril and switch to an ARB such as losartan",
+          "Double the lisinopril dose to build tolerance to the cough",
+          "Prescribe a course of oral antibiotics for presumed bronchitis"
+        ],
+        correctIndex: 1,
+        explanation: "A persistent dry cough is a classic ACE inhibitor side effect caused by decreased breakdown of bradykinin and substance P. Switching to an angiotensin II receptor blocker (ARB) preserves the cardiovascular and renal benefits without inhibiting bradykinin degradation, resolving the cough."
+      },
+      {
+        level: 3,
+        levelLabel: "Level 3: Hard",
+        points: 35,
+        category: "Hepatorenal & Critical Care",
+        vignette: "A 58-year-old patient with decompensated cirrhosis and tense ascites is admitted with decreased urine output, BP 88/54 mmHg, BUN 52 mg/dL, and serum creatinine rising from 0.9 to 1.8 mg/dL over 48 hours. Recent over-diuresis is suspected.",
+        question: "Why should aggressive loop diuretics be avoided initially, and when is intravenous albumin strongly considered?",
+        options: [
+          "Loop diuretics worsen intravascular hypovolemia and AKI; albumin helps expand effective arterial blood volume and is considered during volume challenge or large-volume paracentesis",
+          "Loop diuretics are safe in hypotension as long as albumin is omitted; albumin increases risk of variceal bleeding",
+          "Loop diuretics directly cause hepatic encephalopathy through hyperkalemia; albumin is only used for hypoalbuminemia below 4.0 g/dL",
+          "Aggressive loop diuretics are first-line to protect renal perfusion in cirrhotic AKI regardless of blood pressure"
+        ],
+        correctIndex: 0,
+        explanation: "In cirrhosis with hypotension and acute kidney injury (AKI), loop diuretics exacerbate effective arterial blood volume depletion, worsening renal hypoperfusion. Diuretics must be held, and IV albumin is often used both to support intravascular volume during AKI evaluation (including ruling out hepatorenal syndrome) and to prevent paracentesis-induced circulatory dysfunction after large-volume paracentesis."
+      },
+      {
+        level: 3,
+        levelLabel: "Level 3: Hard",
+        points: 35,
+        category: "Sepsis & Resuscitation",
+        vignette: "A 67-year-old man with chronic hypertension (on metoprolol succinate) arrives with suspected urosepsis. Temp is 39.1°C, BP 82/48 mmHg, HR 96 bpm, serum lactate is 4.6 mmol/L, and urine output is minimal.",
+        question: "What is the priority initial resuscitation strategy and target Mean Arterial Pressure (MAP) if vasopressors are needed after fluid resuscitation?",
+        options: [
+          "Administer oral metoprolol to keep HR <80 bpm and target MAP ≥50 mmHg",
+          "Initiate rapid isotonic crystalloid resuscitation (e.g., 30 mL/kg per sepsis guidelines), hold chronic beta-blocker, and if hypotensive use norepinephrine targeting MAP ≥65 mmHg",
+          "Avoid IV fluids due to hypertension history and immediately start high-dose dopamine targeting MAP ≥95 mmHg",
+          "Give IV corticosteroids alone as first-line treatment before fluids or antibiotics"
+        ],
+        correctIndex: 1,
+        explanation: "In septic shock, early IV isotonic crystalloid resuscitation and prompt broad-spectrum antibiotics are critical. Chronic beta-blockers can blunt compensatory tachycardia and worsen shock, so they should be held acutely. If hypotension persists despite adequate fluids, norepinephrine is the first-line vasopressor with an initial target MAP of ≥65 mmHg."
+      }
+    ];
+
+    // Game State Variables
+    let currentIndex = 0;
+    let score = 0;
+    let correctCount = 0;
+    let answeredCurrent = false;
+
+    const totalCases = CLINICAL_CASES.length;
+    const maxPossibleScore = CLINICAL_CASES.reduce((sum, c) => sum + c.points, 0);
+
+    // DOM Elements
+    const gameScreen = document.getElementById("game-screen");
+    const resultsScreen = document.getElementById("results-screen");
+
+    const levelBadge = document.getElementById("level-badge");
+    const progressText = document.getElementById("progress-text");
+    const progressBar = document.getElementById("progress-bar");
+    const scoreDisplay = document.getElementById("score-display");
+
+    const caseCategory = document.getElementById("case-category");
+    const casePointsBadge = document.getElementById("case-points-badge");
+    const caseVignette = document.getElementById("case-vignette");
+    const caseQuestion = document.getElementById("case-question");
+    const optionsContainer = document.getElementById("options-container");
+
+    const feedbackBox = document.getElementById("feedback-box");
+    const feedbackIcon = document.getElementById("feedback-icon");
+    const feedbackTitle = document.getElementById("feedback-title");
+    const feedbackPearl = document.getElementById("feedback-pearl");
+    const nextBtn = document.getElementById("next-btn");
+    const nextBtnText = document.getElementById("next-btn-text");
+
+    // Start the game immediately on load
+    window.addEventListener("DOMContentLoaded", () => {
+      loadCase(currentIndex);
+    });
+
+    /**
+     * Applies appropriate color styling to the level badge based on difficulty.
+     */
+    function updateLevelBadge(level, label) {
+      levelBadge.textContent = label;
+      levelBadge.className = "px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide ";
+      if (level === 1) {
+        levelBadge.className += "bg-emerald-100 text-emerald-800";
+      } else if (level === 2) {
+        levelBadge.className += "bg-amber-100 text-amber-800";
+      } else {
+        levelBadge.className += "bg-rose-100 text-rose-800";
+      }
+    }
+
+    /**
+     * Renders the current case vignette, question, and 4 options.
+     */
+    function loadCase(index) {
+      answeredCurrent = false;
+      const item = CLINICAL_CASES[index];
+
+      // Update status bar
+      updateLevelBadge(item.level, item.levelLabel);
+      progressText.textContent = `Case ${index + 1} of ${totalCases}`;
+      progressBar.style.width = `${((index + 1) / totalCases) * 100}%`;
+      scoreDisplay.textContent = score;
+
+      // Update case card content
+      caseCategory.textContent = item.category;
+      casePointsBadge.textContent = `+${item.points} pts`;
+      caseVignette.textContent = item.vignette;
+      caseQuestion.textContent = item.question;
+
+      // Reset feedback and next button
+      feedbackBox.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+      nextBtnText.textContent = index === totalCases - 1 ? "View Final Results" : "Next Case";
+
+      // Render option buttons
+      optionsContainer.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      item.options.forEach((optText, optIndex) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-tealMid hover:bg-tealLight/40 transition duration-150 flex items-start gap-3.5 group";
+        btn.innerHTML = `
+          <span class="option-letter flex-shrink-0 w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-tealMid group-hover:text-white text-slate-600 font-bold text-sm flex items-center justify-center transition">
+            ${letters[optIndex]}
+          </span>
+          <span class="text-sm sm:text-base text-slate-700 font-medium leading-snug pt-0.5">${optText}</span>
+        `;
+        btn.onclick = () => selectOption(optIndex, btn);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    /**
+     * Handles answer selection, visual highlighting, score update, and clinical pearl display.
+     */
+    function selectOption(selectedIndex, clickedBtn) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+
+      const item = CLINICAL_CASES[currentIndex];
+      const allButtons = optionsContainer.querySelectorAll(".option-btn");
+      const isCorrect = selectedIndex === item.correctIndex;
+
+      // Disable all buttons and reveal correct/incorrect states
+      allButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove("hover:border-tealMid", "hover:bg-tealLight/40");
+        const letterSpan = btn.querySelector(".option-letter");
+
+        if (idx === item.correctIndex) {
+          btn.className = "option-btn w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 flex items-start gap-3.5";
+          letterSpan.className = "option-letter flex-shrink-0 w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-sm flex items-center justify-center";
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.className = "option-btn w-full text-left p-4 rounded-xl border-2 border-red-400 bg-red-50 flex items-start gap-3.5";
+          letterSpan.className = "option-letter flex-shrink-0 w-7 h-7 rounded-lg bg-red-500 text-white font-bold text-sm flex items-center justify-center";
+        } else {
+          btn.classList.add("opacity-60");
+        }
+      });
+
+      // Update score and feedback box
+      if (isCorrect) {
+        score += item.points;
+        correctCount += 1;
+        scoreDisplay.textContent = score;
+
+        feedbackBox.className = "rounded-xl p-5 border border-emerald-200 bg-emerald-50 fade-in";
+        feedbackIcon.innerHTML = `<svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+        feedbackTitle.className = "font-bold text-base text-emerald-900";
+        feedbackTitle.textContent = `Correct! (+${item.points} pts) — Clinical Pearl`;
+      } else {
+        feedbackBox.className = "rounded-xl p-5 border border-red-200 bg-red-50 fade-in";
+        feedbackIcon.innerHTML = `<svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+        feedbackTitle.className = "font-bold text-base text-red-900";
+        feedbackTitle.textContent = "Not quite right — Clinical Pearl";
+      }
+
+      feedbackPearl.textContent = item.explanation;
+      feedbackBox.classList.remove("hidden");
+      nextBtn.classList.remove("hidden");
+    }
+
+    /**
+     * Advances to the next case or displays the final results screen.
+     */
+    function nextCase() {
+      currentIndex += 1;
+      if (currentIndex < totalCases) {
+        loadCase(currentIndex);
+      } else {
+        showResults();
+      }
+    }
+
+    /**
+     * Calculates final accuracy, assigns a clinical rank badge, and renders the results screen.
+     */
+    function showResults() {
+      gameScreen.classList.add("hidden");
+      resultsScreen.classList.remove("hidden");
+
+      const accuracy = Math.round((correctCount / totalCases) * 100);
+      document.getElementById("final-score").textContent = score;
+      document.getElementById("max-score").textContent = `out of ${maxPossibleScore} pts`;
+      document.getElementById("final-accuracy").textContent = `${accuracy}%`;
+      document.getElementById("final-correct-count").textContent = `${correctCount} of ${totalCases} correct`;
+
+      const rankBadge = document.getElementById("rank-badge");
+      const finalTier = document.getElementById("final-tier");
+      const rankSummary = document.getElementById("rank-summary");
+
+      if (accuracy >= 83) {
+        rankBadge.textContent = "Lead Clinical Pharmacist";
+        finalTier.textContent = "Outstanding";
+        finalTier.className = "text-xl font-extrabold text-emerald-700 mt-2";
+        rankSummary.textContent = "Superb clinical reasoning! You consistently prioritized hemodynamic stability, recognized key drug-disease traps, and selected evidence-based monitoring parameters.";
+      } else if (accuracy >= 50) {
+        rankBadge.textContent = "Clinical Pharmacy Resident";
+        finalTier.textContent = "Strong Progress";
+        finalTier.className = "text-xl font-extrabold text-amber-600 mt-2";
+        rankSummary.textContent = "Solid foundation! Review the clinical pearls for the complex shock and cirrhotic AKI cases to sharpen your critical care decision-making.";
+      } else {
+        rankBadge.textContent = "Clinical Intern";
+        finalTier.textContent = "Keep Practicing";
+        finalTier.className = "text-xl font-extrabold text-tealDeep mt-2";
+        rankSummary.textContent = "Great warm-up! Re-run the challenge and focus on hemodynamic priorities and renal monitoring—every case sharpens your clinical instincts.";
+      }
+    }
+
+    /**
+     * Resets the quiz back to Case 1.
+     */
+    function restartGame() {
+      currentIndex = 0;
+      score = 0;
+      correctCount = 0;
+      resultsScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      loadCase(0);
+    }
+  </script>
+</body>
+</html>
